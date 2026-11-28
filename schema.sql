@@ -54,3 +54,6 @@ end $$;
 
 -- Droits explicites pour les comptes connectés
 grant select, insert, update, delete on public.rdv to authenticated;
+
+-- Prix fixé (€)
+alter table public.rdv add column if not exists prix numeric(10,2) check (prix >= 0);
