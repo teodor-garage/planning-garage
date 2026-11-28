@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planning Garage Tomi</title>
+<meta name="theme-color" content="#131b2a">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --marine:#131b2a; --rouge:#c8102e; --bleu:#3b82c4;
+  --bg:#f3f4f7; --surface:#fff; --line:#e2e5eb; --line-soft:#eef0f4;
+  --txt:#131b2a; --muted:#5d6676;
+  --afaire:#3b82c4; --afaire-bg:#e8f1fb;
+  --encours:#d97706; --encours-bg:#fdf1e0;
+  --termine:#16a34a; --termine-bg:#e5f5ea;
+  --hour:56px;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--txt);font-family:"Source Sans 3",system-ui,sans-serif;font-size:16px;-webkit-font-smoothing:antialiased}
+h1,h2,.lexend{font-family:Lexend,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- En-tête ---------- */
+header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+.brand{display:flex;flex-direction:column;line-height:1.05}
+.brand b{font-family:Lexend;font-size:18px;letter-spacing:.02em}
+.brand span{font-size:12px;color:#ff6b80;font-weight:700;letter-spacing:.12em}
+.clock{margin-left:auto;text-align:right}
+.clock .t{font-family:Lexend;font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.clock .d{font-size:13px;color:#c5cbd6;text-transform:capitalize}
+.live{display:flex;align-items:center;gap:6px;font-size:13px;color:#c5cbd6}
+.live i{width:9px;height:9px;border-radius:50%;background:#888;display:inline-block}
+.live.on i{background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.25)}
+.live.off i{background:#ef4444}
+.userbox{font-size:13px;color:#c5cbd6;display:flex;gap:8px;align-items:center}
+.userbox button{background:transparent;border:1px solid #3a4558;color:#fff;border-radius:6px;padding:3px 8px;font-size:12px}
+
+/* ---------- Barre d'outils ---------- */
+.toolbar{display:flex;align-items:center;gap:8px;padding:12px 16px;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:var(--hdr,64px);z-index:15}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-weight:600;min-height:40px}
+.btn:hover{background:var(--line-soft)}
+.btn.primary{background:var(--rouge);border-color:var(--rouge);color:#fff}
+.btn.primary:hover{background:#a90d26}
+.btn.icon{width:40px;padding:0;font-size:20px;line-height:1}
+.range{font-family:Lexend;font-weight:600;font-size:17px;text-transform:capitalize;margin:0 6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:8px 12px;font-weight:600;min-height:38px}
+.seg button.on{background:var(--marine);color:#fff}
+.spacer{flex:1}
+.filter{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;background:var(--surface)}
+
+/* ---------- Grille ---------- */
+.wrap{padding:12px 16px 40px}
+.cal{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.cal-head{display:grid;border-bottom:1px solid var(--line);position:sticky;top:calc(var(--hdr,64px) + var(--tb,64px));background:var(--surface);z-index:10}
+.cal-head div{padding:8px 6px;text-align:center;font-size:13px;color:var(--muted);border-left:1px solid var(--line-soft)}
+.cal-head div b{display:block;font-family:Lexend;font-size:18px;color:var(--txt)}
+.cal-head div.today b{background:var(--rouge);color:#fff;border-radius:50%;width:32px;height:32px;line-height:32px;margin:2px auto 0}
+.cal-head div:first-child{border-left:0}
+.cal-body{display:grid;position:relative}
+.hours{position:relative}
+.hours div{height:var(--hour);font-size:12px;color:var(--muted);text-align:right;padding-right:6px;transform:translateY(-8px)}
+.col{position:relative;border-left:1px solid var(--line-soft);background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hour) - 1px),var(--line-soft) calc(var(--hour) - 1px),var(--line-soft) var(--hour))}
+.col.today{background-color:#fbfcfe}
+.col:hover{cursor:copy}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--rouge);z-index:5;pointer-events:none}
+.now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--rouge)}
+
+.ev{position:absolute;border-radius:7px;padding:4px 6px;font-size:13px;line-height:1.25;overflow:hidden;cursor:pointer;border-left:4px solid var(--afaire);background:var(--afaire-bg);box-shadow:0 1px 2px rgba(0,0,0,.06);z-index:3}
+.ev:hover{z-index:6;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.ev.en_cours{border-color:var(--encours);background:var(--encours-bg)}
+.ev.termine{border-color:var(--termine);background:var(--termine-bg)}
+.ev.termine .ev-t{text-decoration:line-through;opacity:.7}
+.ev .ev-h{font-size:11px;color:var(--muted);font-weight:600}
+.ev .ev-t{font-weight:700}
+.ev .ev-v{font-weight:600}
+.ev .ev-w{color:#333;white-space:pre-line}
+.ev .ev-a{display:inline-block;margin-top:2px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;color:#fff}
+.ev.flash{animation:flash 1.6s ease-out}
+@keyframes flash{0%{box-shadow:0 0 0 4px rgba(200,16,46,.55)}100%{box-shadow:0 1px 2px rgba(0,0,0,.06)}}
+
+/* ---------- Liste du jour (mobile) ---------- */
+.empty{padding:28px;text-align:center;color:var(--muted)}
+
+/* ---------- Modale ---------- */
+.overlay{position:fixed;inset:0;background:rgba(10,15,25,.5);display:flex;align-items:flex-start;justify-content:center;padding:24px 16px;z-index:50;overflow:auto}
+.modal{background:var(--surface);border-radius:14px;width:100%;max-width:560px;padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.3)}
+.modal h2{margin:0 0 14px;font-size:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.field label{font-size:13px;font-weight:700;color:var(--muted)}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:8px;padding:10px;background:#fff;min-height:42px;font-size:16px}
+.field textarea{min-height:90px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid var(--bleu);border-color:var(--bleu)}
+.req{color:var(--rouge)}
+.status-pick{display:flex;gap:6px;flex-wrap:wrap}
+.status-pick button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px}
+.status-pick button.on[data-s=a_faire]{background:var(--afaire);border-color:var(--afaire);color:#fff}
+.status-pick button.on[data-s=en_cours]{background:var(--encours);border-color:var(--encours);color:#fff}
+.status-pick button.on[data-s=termine]{background:var(--termine);border-color:var(--termine);color:#fff}
+.actions{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.actions .spacer{flex:1}
+.btn.danger{color:var(--rouge);border-color:#f1c4cc}
+.meta{font-size:12px;color:var(--muted);margin-top:10px}
+.err{color:var(--rouge);font-size:14px;margin:6px 0}
+
+/* ---------- Connexion ---------- */
+.login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--marine)}
+.login .card{background:#fff;border-radius:14px;padding:28px 22px;width:100%;max-width:380px}
+.login h1{margin:0 0 4px;font-size:22px}
+.login p{margin:0 0 18px;color:var(--muted)}
+
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--marine);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+
+@media (max-width:700px){
+  header{gap:10px}
+  .clock .t{font-size:18px}
+  .userbox{display:none}
+  .range{font-size:15px;flex-basis:100%;order:10;margin:4px 0 0}
+  .grid2{grid-template-columns:1fr}
+  .wrap{padding:10px 8px 40px}
+  .hide-m{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Écran de connexion -->
+<div id="loginView" class="login hidden">
+  <form class="card" id="loginForm">
+    <h1>Planning atelier</h1>
+    <p>Garage Tomi — accès équipe</p>
+    <div class="field"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div>
+    <div class="field"><label for="lPass">Mot de passe</label><input id="lPass" type="password" autocomplete="current-password" required></div>
+    <div class="field"><label for="lName">Ton prénom (affiché sur tes modifs)</label><input id="lName" type="text" autocomplete="given-name" placeholder="ex. Tomasz"></div>
+    <div class="err" id="lErr"></div>
+    <button class="btn primary" style="width:100%" type="submit">Se connecter</button>
+  </form>
+</div>
+
+<!-- Écran de configuration manquante -->
+<div id="setupView" class="login hidden">
+  <div class="card"><h1>Configuration manquante</h1><p>Renseigne l'URL et la clé Supabase dans <code>config.js</code>.</p></div>
+</div>
+
+<!-- Application -->
+<div id="appView" class="hidden">
+  <header id="hdr">
+    <div class="brand"><b>GARAGE TOMI</b><span>PLANNING ATELIER</span></div>
+    <div class="live" id="live" title="Synchronisation temps réel"><i></i><span>Connexion…</span></div>
+    <div class="clock"><div class="t" id="clockT">--:--:--</div><div class="d" id="clockD"></div></div>
+    <div class="userbox"><span id="who"></span><button id="logout" type="button">Déconnexion</button></div>
+  </header>
+
+  <div class="toolbar" id="tb">
+    <button class="btn icon" id="prev" aria-label="Précédent">‹</button>
+    <button class="btn" id="today">Aujourd'hui</button>
+    <button class="btn icon" id="next" aria-label="Suivant">›</button>
+    <span class="range" id="rangeLabel"></span>
+    <span class="spacer"></span>
+    <select class="filter" id="filter" aria-label="Filtrer par personne"><option value="">Tout le monde</option></select>
+    <div class="seg" role="tablist">
+      <button id="vDay" type="button">Jour</button>
+      <button id="vWeek" type="button">Semaine</button>
+    </div>
+    <button class="btn primary" id="addBtn" type="button">+ Nouveau</button>
+  </div>
+
+  <div class="wrap">
+    <div class="cal" id="cal">
+      <div class="cal-head" id="calHead"></div>
+      <div class="cal-body" id="calBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Formulaire RDV -->
+<div class="overlay hidden" id="overlay">
+  <form class="modal" id="form" autocomplete="off">
+    <h2 id="formTitle">Nouveau rendez-vous</h2>
+    <div class="grid2">
+      <div class="field"><label for="fClient">Nom du client <span class="req">*</span></label><input id="fClient" required maxlength="120"></div>
+      <div class="field"><label for="fTel">Téléphone</label><input id="fTel" type="tel" maxlength="30"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="fVeh">Modèle de véhicule <span class="req">*</span></label><input id="fVeh" required maxlength="120" placeholder="ex. Renault Master 2018" list="vehList"></div>
+      <div class="field"><label for="fImmat">Immatriculation</label><input id="fImmat" maxlength="20" style="text-transform:uppercase"></div>
+    </div>
+    <div class="field"><label for="fWork">Travaux à faire <span class="req">*</span></label><textarea id="fWork" required maxlength="2000" placeholder="ex. Vidange + filtres, plaquettes AV, diagnostic voyant moteur"></textarea></div>
+    <div class="grid2">
+      <div class="field"><label for="fDate">Date <span class="req">*</span></label><input id="fDate" type="date" required></div>
+      <div class="grid2" style="gap:8px">
+        <div class="field"><label for="fStart">Début <span class="req">*</span></label><input id="fStart" type="time" required></div>
+        <div class="field"><label for="fEnd">Fin <span class="req">*</span></label><input id="fEnd" type="time" required></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="fWho">Qui s'en occupe</label><input id="fWho" maxlength="40" list="whoList" placeholder="Prénom"></div>
+      <div class="field"><label>Statut</label>
+        <div class="status-pick" id="fStatus">
+          <button type="button" data-s="a_faire">À faire</button>
+          <button type="button" data-s="en_cours">En cours</button>
+          <button type="button" data-s="termine">Terminé</button>
+        </div>
+      </div>
+    </div>
+    <div class="err" id="fErr"></div>
+    <div class="actions">
+      <button class="btn danger hidden" id="delBtn" type="button">Supprimer</button>
+      <span class="spacer"></span>
+      <button class="btn" id="cancelBtn" type="button">Annuler</button>
+      <button class="btn primary" id="saveBtn" type="submit">Enregistrer</button>
+    </div>
+    <div class="meta" id="fMeta"></div>
+  </form>
+</div>
+<datalist id="whoList"></datalist>
+<datalist id="vehList"></datalist>
+
+<script src="config.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(() => {
+"use strict";
+
+/* =========================================================
+   Heure française (Europe/Paris), quel que soit le fuseau
+   de l'appareil. Toutes les dates sont stockées en UTC
+   (timestamptz) et affichées/saisies en heure de Paris.
+   ========================================================= */
+const TZ = "Europe/Paris";
+const partsFmt = new Intl.DateTimeFormat("en-GB", {
+  timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23"
+});
+function paris(date) {
+  const o = {};
+  for (const p of partsFmt.formatToParts(date)) o[p.type] = p.value;
+  return { y: +o.year, m: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute, s: +o.second,
+           key: `${o.year}-${o.month}-${o.day}`, hm: `${o.hour === "24" ? "00" : o.hour}:${o.minute}` };
+}
+// "2026-11-28" + "14:30" (heure de Paris) -> Date (instant UTC exact, gère heure d'été/hiver)
+function parisToDate(key, hm) {
+  const [y, m, d] = key.split("-").map(Number);
+  const [h, mi] = hm.split(":").map(Number);
+  const want = Date.UTC(y, m - 1, d, h, mi);
+  let t = want;
+  for (let i = 0; i < 3; i++) {
+    const p = paris(new Date(t));
+    const diff = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi) - want;
+    if (!diff) break;
+    t -= diff;
+  }
+  return new Date(t);
+}
+// Arithmétique calendaire sur les clés "YYYY-MM-DD"
+function addDays(key, n) {
+  const [y, m, d] = key.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + n));
+  return dt.toISOString().slice(0, 10);
+}
+function weekday(key) { const [y, m, d] = key.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); }
+function mondayOf(key) { const wd = weekday(key); return addDays(key, wd === 0 ? -6 : 1 - wd); }
+const keyDate = key => { const [y, m, d] = key.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
+const fmtLongDay = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fmtShortWd = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "short" });
+const fmtMonth = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "numeric", month: "short" });
+const fmtClockD = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fmtStamp = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, dateStyle: "short", timeStyle: "short" });
+
+/* ========================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const STATUS_LABEL = { a_faire: "À faire", en_cours: "En cours", termine: "Terminé" };
+const H_START = 7, H_END = 20; // plage horaire affichée
+const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+
+const cfg = window.PLANNING_CONFIG || {};
+if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) {
+  $("setupView").classList.remove("hidden");
+  return;
+}
+const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey, {
+  auth: { persistSession: true, autoRefreshToken: true }
+});
+
+const state = {
+  view: store("pg_view") || (innerWidth < 700 ? "day" : "week"),
+  anchor: paris(new Date()).key,
+  filter: store("pg_filter") || "",
+  rows: new Map(),
+  channel: null,
+  editing: null,
+  status: "a_faire",
+  me: store("pg_name") || ""
+};
+
+/* ---------- Horloge ---------- */
+function tick() {
+  const now = new Date();
+  const p = paris(now);
+  $("clockT").textContent = `${String(p.h).padStart(2, "0")}:${String(p.mi).padStart(2, "0")}:${String(p.s).padStart(2, "0")}`;
+  $("clockD").textContent = fmtClockD.format(now);
+  placeNowLine();
+  if (state.lastDay && state.lastDay !== p.key) { state.lastDay = p.key; render(); }
+  state.lastDay = p.key;
+}
+
+/* ---------- Auth ---------- */
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  if (data.session) startApp(data.session); else showLogin();
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === "SIGNED_OUT") { stopRealtime(); showLogin(); }
+  });
+}
+function showLogin() {
+  $("appView").classList.add("hidden");
+  $("loginView").classList.remove("hidden");
+  $("lName").value = state.me;
+}
+$("loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("lErr").textContent = "";
+  const { data, error } = await sb.auth.signInWithPassword({ email: $("lEmail").value.trim(), password: $("lPass").value });
+  if (error) { $("lErr").textContent = "E-mail ou mot de passe incorrect."; return; }
+  state.me = $("lName").value.trim();
+  store("pg_name", state.me);
+  startApp(data.session);
+});
+$("logout").addEventListener("click", () => sb.auth.signOut());
+
+let started = false;
+function startApp(session) {
+  $("loginView").classList.add("hidden");
+  $("appView").classList.remove("hidden");
+  $("who").textContent = state.me || session.user.email;
+  measure();
+  if (!started) {
+    started = true;
+    tick(); setInterval(tick, 1000);
+  }
+  render();
+  load();
+  startRealtime();
+}
+
+/* ---------- Données ---------- */
+function visibleRange() {
+  const start = state.view === "week" ? mondayOf(state.anchor) : state.anchor;
+  const days = state.view === "week" ? 7 : 1;
+  return { start, days, keys: Array.from({ length: days }, (_, i) => addDays(start, i)) };
+}
+let loadSeq = 0;
+async function load() {
+  const seq = ++loadSeq;
+  const { start, days } = visibleRange();
+  const from = parisToDate(addDays(start, -7), "00:00").toISOString();
+  const to = parisToDate(addDays(start, days + 7), "00:00").toISOString();
+  const { data, error } = await sb.from("rdv").select("*").lt("debut", to).gt("fin", from).order("debut");
+  if (seq !== loadSeq) return;
+  if (error) { toast("Erreur de chargement : " + error.message); return; }
+  state.rows = new Map(data.map(r => [r.id, r]));
+  render();
+  loadSuggestions();
+}
+async function loadSuggestions() {
+  const { data } = await sb.from("rdv").select("assigne, vehicule").order("updated_at", { ascending: false }).limit(300);
+  if (!data) return;
+  const who = [...new Set(data.map(r => (r.assigne || "").trim()).filter(Boolean))];
+  const veh = [...new Set(data.map(r => (r.vehicule || "").trim()).filter(Boolean))].slice(0, 60);
+  $("whoList").innerHTML = who.map(w => `<option value="${esc(w)}">`).join("");
+  $("vehList").innerHTML = veh.map(v => `<option value="${esc(v)}">`).join("");
+  const f = $("filter"), cur = state.filter;
+  f.innerHTML = `<option value="">Tout le monde</option>` + who.map(w => `<option ${w === cur ? "selected" : ""}>${esc(w)}</option>`).join("");
+  if (cur && !who.includes(cur)) { f.insertAdjacentHTML("beforeend", `<option selected>${esc(cur)}</option>`); }
+}
+
+/* ---------- Temps réel ---------- */
+function setLive(ok, txt) {
+  const el = $("live");
+  el.classList.toggle("on", ok === true);
+  el.classList.toggle("off", ok === false);
+  el.querySelector("span").textContent = txt;
+}
+function startRealtime() {
+  stopRealtime();
+  setLive(null, "Connexion…");
+  state.channel = sb.channel("rdv-live")
+    .on("postgres_changes", { event: "*", schema: "public", table: "rdv" }, payload => {
+      if (payload.eventType === "DELETE") {
+        state.rows.delete(payload.old.id);
+      } else {
+        state.rows.set(payload.new.id, payload.new);
+        state.flash = payload.new.id;
+      }
+      render();
+      if (payload.eventType !== "DELETE") loadSuggestions();
+    })
+    .subscribe(status => {
+      if (status === "SUBSCRIBED") { setLive(true, "En direct"); load(); }
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") setLive(false, "Hors ligne");
+    });
+}
+function stopRealtime() { if (state.channel) { sb.removeChannel(state.channel); state.channel = null; } }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && started) { load(); if (!state.channel || state.channel.state !== "joined") startRealtime(); } });
+addEventListener("online", () => { if (started) { load(); startRealtime(); } });
+
+/* ---------- Rendu ---------- */
+const PALETTE = ["#c8102e", "#3b82c4", "#7c3aed", "#0f766e", "#b45309", "#be185d", "#4d7c0f"];
+function colorFor(name) { let h = 0; for (const c of name.toLowerCase()) h = (h * 31 + c.charCodeAt(0)) >>> 0; return PALETTE[h % PALETTE.length]; }
+
+function render() {
+  const { keys } = visibleRange();
+  const today = paris(new Date()).key;
+  const n = keys.length;
+  const cols = `52px repeat(${n}, minmax(0, 1fr))`;
+  $("vDay").classList.toggle("on", state.view === "day");
+  $("vWeek").classList.toggle("on", state.view === "week");
+
+  // libellé de période
+  if (n === 1) $("rangeLabel").textContent = fmtLongDay.format(keyDate(keys[0]));
+  else $("rangeLabel").textContent = `${fmtMonth.format(keyDate(keys[0]))} – ${fmtMonth.format(keyDate(keys[n - 1]))} ${keys[n - 1].slice(0, 4)}`;
+
+  const head = $("calHead");
+  head.style.gridTemplateColumns = cols;
+  head.innerHTML = `<div></div>` + keys.map(k =>
+    `<div class="${k === today ? "today" : ""}" data-day="${k}">${esc(fmtShortWd.format(keyDate(k)))}<b>${+k.slice(8)}</b></div>`).join("");
+
+  const body = $("calBody");
+  body.style.gridTemplateColumns = cols;
+  let hours = `<div class="hours">`;
+  for (let h = H_START; h < H_END; h++) hours += `<div>${h === H_START ? "" : h + "h"}</div>`;
+  hours += `</div>`;
+
+  const hourPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hour")) || 56;
+  const minPx = hourPx / 60;
+  const rows = [...state.rows.values()].filter(r => !state.filter || (r.assigne || "").trim() === state.filter);
+
+  let html = hours;
+  for (const k of keys) {
+    const dayStart = parisToDate(k, `${String(H_START).padStart(2, "0")}:00`).getTime();
+    const dayEnd = parisToDate(k, `${H_END}:00`).getTime();
+    const evs = rows.filter(r => {
+      const s = new Date(r.debut).getTime(), e = new Date(r.fin).getTime();
+      return s < dayEnd && e > dayStart;
+    }).map(r => {
+      const s = Math.max(new Date(r.debut).getTime(), dayStart);
+      const e = Math.min(new Date(r.fin).getTime(), dayEnd);
+      return { r, top: (s - dayStart) / 60000 * minPx, h: Math.max((e - s) / 60000 * minPx, 26), s, e };
+    }).sort((a, b) => a.s - b.s || b.e - a.e);
+
+    // colonnes pour les chevauchements
+    const groups = []; let cur = null;
+    for (const ev of evs) {
+      if (!cur || ev.s >= cur.end) { cur = { items: [], end: 0, lanes: [] }; groups.push(cur); }
+      let lane = cur.lanes.findIndex(end => end <= ev.s);
+      if (lane === -1) { lane = cur.lanes.length; cur.lanes.push(0); }
+      cur.lanes[lane] = ev.e; ev.lane = lane;
+      cur.items.push(ev); cur.end = Math.max(cur.end, ev.e);
+    }
+    let colHtml = "";
+    for (const g of groups) {
+      const L = g.lanes.length;
+      for (const ev of g.items) {
+        const r = ev.r;
+        const w = 100 / L;
+        const who = (r.assigne || "").trim();
+        const dp = paris(new Date(r.debut)), fp = paris(new Date(r.fin));
+        colHtml += `<div class="ev ${r.statut} ${state.flash === r.id ? "flash" : ""}" data-id="${r.id}"
+          style="top:${ev.top}px;height:${ev.h - 2}px;left:calc(${ev.lane * w}% + 3px);width:calc(${w}% - 6px)"
+          title="${esc(r.client)} — ${esc(r.vehicule)}\n${esc(r.travaux)}">
+          <div class="ev-h">${dp.hm} – ${fp.hm} · ${STATUS_LABEL[r.statut] || ""}</div>
+          <div class="ev-t">${esc(r.client)}</div>
+          <div class="ev-v">${esc(r.vehicule)}${r.immatriculation ? " · " + esc(r.immatriculation) : ""}</div>
+          <div class="ev-w">${esc(r.travaux)}</div>
+          ${who ? `<span class="ev-a" style="background:${colorFor(who)}">${esc(who)}</span>` : ""}
+        </div>`;
+      }
+    }
+    html += `<div class="col ${k === today ? "today" : ""}" data-day="${k}" style="height:${(H_END - H_START) * hourPx}px">${colHtml}</div>`;
+  }
+  body.innerHTML = html;
+  state.flash = null;
+
+  placeNowLine();
+}
+
+function placeNowLine() {
+  document.querySelectorAll(".now").forEach(n => n.remove());
+  const p = paris(new Date());
+  const col = document.querySelector(`.col[data-day="${p.key}"]`);
+  if (!col) return;
+  const mins = (p.h - H_START) * 60 + p.mi;
+  if (mins < 0 || mins > (H_END - H_START) * 60) return;
+  const hourPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hour")) || 56;
+  const line = document.createElement("div");
+  line.className = "now";
+  line.style.top = (mins * hourPx / 60) + "px";
+  col.appendChild(line);
+}
+
+/* ---------- Navigation ---------- */
+$("prev").onclick = () => { state.anchor = addDays(state.anchor, state.view === "week" ? -7 : -1); render(); load(); };
+$("next").onclick = () => { state.anchor = addDays(state.anchor, state.view === "week" ? 7 : 1); render(); load(); };
+$("today").onclick = () => { state.anchor = paris(new Date()).key; render(); load(); };
+$("vDay").onclick = () => { state.view = "day"; store("pg_view", "day"); render(); load(); };
+$("vWeek").onclick = () => { state.view = "week"; store("pg_view", "week"); render(); load(); };
+$("filter").onchange = e => { state.filter = e.target.value; store("pg_filter", state.filter); render(); };
+$("calHead").addEventListener("click", e => {
+  const d = e.target.closest("[data-day]");
+  if (d && state.view === "week") { state.anchor = d.dataset.day; state.view = "day"; render(); load(); }
+});
+$("calBody").addEventListener("click", e => {
+  const ev = e.target.closest(".ev");
+  if (ev) { openForm(state.rows.get(ev.dataset.id)); return; }
+  const col = e.target.closest(".col");
+  if (!col) return;
+  const hourPx = col.offsetHeight / (H_END - H_START);
+  const y = e.clientY - col.getBoundingClientRect().top;
+  let mins = Math.floor((y / hourPx) * 60 / 30) * 30 + H_START * 60;
+  const hm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
+  openForm(null, col.dataset.day, hm(mins), hm(Math.min(mins + 60, H_END * 60)));
+});
+$("addBtn").onclick = () => {
+  const now = paris(new Date());
+  let m = Math.ceil((now.h * 60 + now.mi) / 30) * 30;
+  if (state.anchor !== now.key || m < H_START * 60 || m >= H_END * 60) m = 9 * 60;
+  const hm = x => `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
+  openForm(null, state.anchor, hm(m), hm(Math.min(m + 60, 23 * 60 + 45)));
+};
+
+/* ---------- Formulaire ---------- */
+function setStatus(s) {
+  state.status = s;
+  document.querySelectorAll("#fStatus button").forEach(b => b.classList.toggle("on", b.dataset.s === s));
+}
+document.querySelectorAll("#fStatus button").forEach(b => b.onclick = () => setStatus(b.dataset.s));
+
+function openForm(row, dayKey, startHm, endHm) {
+  state.editing = row ? row.id : null;
+  $("fErr").textContent = "";
+  $("formTitle").textContent = row ? "Modifier le rendez-vous" : "Nouveau rendez-vous";
+  $("delBtn").classList.toggle("hidden", !row);
+  if (row) {
+    const d = paris(new Date(row.debut)), f = paris(new Date(row.fin));
+    $("fClient").value = row.client; $("fTel").value = row.telephone || "";
+    $("fVeh").value = row.vehicule; $("fImmat").value = row.immatriculation || "";
+    $("fWork").value = row.travaux; $("fDate").value = d.key;
+    $("fStart").value = d.hm; $("fEnd").value = f.key === d.key ? f.hm : "23:59";
+    $("fWho").value = row.assigne || ""; setStatus(row.statut);
+    $("fMeta").textContent = `Dernière modif : ${fmtStamp.format(new Date(row.updated_at))}${row.modifie_par ? " par " + row.modifie_par : ""}`;
+  } else {
+    $("form").reset();
+    $("fDate").value = dayKey; $("fStart").value = startHm; $("fEnd").value = endHm;
+    $("fWho").value = state.filter || "";
+    setStatus("a_faire"); $("fMeta").textContent = "";
+  }
+  $("overlay").classList.remove("hidden");
+  setTimeout(() => (row ? $("fWork") : $("fClient")).focus(), 30);
+}
+function closeForm() { $("overlay").classList.add("hidden"); state.editing = null; }
+$("cancelBtn").onclick = closeForm;
+$("overlay").addEventListener("mousedown", e => { if (e.target === $("overlay")) closeForm(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("overlay").classList.contains("hidden")) closeForm(); });
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const day = $("fDate").value, s = $("fStart").value, f = $("fEnd").value;
+  const debut = parisToDate(day, s), fin = parisToDate(day, f);
+  if (fin <= debut) { $("fErr").textContent = "L'heure de fin doit être après l'heure de début."; return; }
+  const rec = {
+    client: $("fClient").value.trim(),
+    telephone: $("fTel").value.trim() || null,
+    vehicule: $("fVeh").value.trim(),
+    immatriculation: $("fImmat").value.trim().toUpperCase() || null,
+    travaux: $("fWork").value.trim(),
+    assigne: $("fWho").value.trim() || null,
+    statut: state.status,
+    debut: debut.toISOString(),
+    fin: fin.toISOString(),
+    modifie_par: state.me || null
+  };
+  $("saveBtn").disabled = true;
+  const q = state.editing
+    ? sb.from("rdv").update(rec).eq("id", state.editing).select().single()
+    : sb.from("rdv").insert(rec).select().single();
+  const { data, error } = await q;
+  $("saveBtn").disabled = false;
+  if (error) { $("fErr").textContent = "Erreur : " + error.message; return; }
+  state.rows.set(data.id, data);
+  closeForm();
+  // aller sur le jour du RDV s'il n'est pas affiché
+  if (!visibleRange().keys.includes(day)) { state.anchor = day; load(); }
+  render();
+  toast("Enregistré — visible par toute l'équipe");
+});
+
+$("delBtn").onclick = async () => {
+  if (!state.editing) return;
+  const btn = $("delBtn");
+  if (btn.dataset.confirm !== "1") { btn.dataset.confirm = "1"; btn.textContent = "Confirmer la suppression"; setTimeout(() => { btn.dataset.confirm = ""; btn.textContent = "Supprimer"; }, 4000); return; }
+  btn.dataset.confirm = ""; btn.textContent = "Supprimer";
+  const id = state.editing;
+  const { error } = await sb.from("rdv").delete().eq("id", id);
+  if (error) { $("fErr").textContent = "Erreur : " + error.message; return; }
+  state.rows.delete(id); closeForm(); render(); toast("Rendez-vous supprimé");
+};
+
+/* ---------- Divers ---------- */
+let toastTimer;
+function toast(msg) {
+  let t = document.querySelector(".toast");
+  if (!t) { t = document.createElement("div"); t.className = "toast"; document.body.appendChild(t); }
+  t.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.remove(), 3000);
+}
+function measure() {
+  document.documentElement.style.setProperty("--hdr", $("hdr").offsetHeight + "px");
+  document.documentElement.style.setProperty("--tb", $("tb").offsetHeight + "px");
+}
+addEventListener("resize", () => { if (started) { measure(); } });
+
+boot();
+})();
+</script>
+</body>
+</html>
