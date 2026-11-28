@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="fr">
+<html lang="pl">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Planning Garage Tomi</title>
+<title>Grafik Garage Tomi</title>
 <meta name="theme-color" content="#131b2a">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -83,6 +83,7 @@ header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-
 .ev .ev-t{font-weight:700}
 .ev .ev-v{font-weight:600}
 .ev .ev-w{color:#333;white-space:pre-line}
+.ev .ev-p{display:inline-block;margin:2px 4px 0 0;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;background:var(--marine);color:#fff}
 .ev .ev-a{display:inline-block;margin-top:2px;font-size:11px;font-weight:700;padding:1px 6px;border-radius:999px;color:#fff}
 .ev.flash{animation:flash 1.6s ease-out}
 @keyframes flash{0%{box-shadow:0 0 0 4px rgba(200,16,46,.55)}100%{box-shadow:0 1px 2px rgba(0,0,0,.06)}}
@@ -133,45 +134,55 @@ header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-
 </head>
 <body>
 
-<!-- Écran de connexion -->
+<!-- Logowanie -->
 <div id="loginView" class="login hidden">
   <form class="card" id="loginForm">
-    <h1>Planning atelier</h1>
-    <p>Garage Tomi — accès équipe</p>
+    <h1>Grafik warsztatu</h1>
+    <p>Garage Tomi — dostęp dla zespołu</p>
     <div class="field"><label for="lEmail">E-mail</label><input id="lEmail" type="email" autocomplete="username" required></div>
-    <div class="field"><label for="lPass">Mot de passe</label><input id="lPass" type="password" autocomplete="current-password" required></div>
-    <div class="field"><label for="lName">Ton prénom (affiché sur tes modifs)</label><input id="lName" type="text" autocomplete="given-name" placeholder="ex. Tomasz"></div>
+    <div class="field"><label for="lPass">Hasło</label><input id="lPass" type="password" autocomplete="current-password" required></div>
     <div class="err" id="lErr"></div>
-    <button class="btn primary" style="width:100%" type="submit">Se connecter</button>
+    <button class="btn primary" style="width:100%" type="submit">Zaloguj się</button>
   </form>
 </div>
 
-<!-- Écran de configuration manquante -->
-<div id="setupView" class="login hidden">
-  <div class="card"><h1>Configuration manquante</h1><p>Renseigne l'URL et la clé Supabase dans <code>config.js</code>.</p></div>
+<!-- Imię przypisane do konta (pytamy tylko raz) -->
+<div id="nameView" class="login hidden">
+  <form class="card" id="nameForm">
+    <h1>Jak masz na imię?</h1>
+    <p>Twoje imię będzie widoczne przy zleceniach, które dodajesz.</p>
+    <div class="field"><label for="nName">Imię</label><input id="nName" type="text" autocomplete="given-name" maxlength="40" required placeholder="np. Tomasz"></div>
+    <div class="err" id="nErr"></div>
+    <button class="btn primary" style="width:100%" type="submit">Zapisz</button>
+  </form>
 </div>
 
-<!-- Application -->
+<!-- Brak konfiguracji -->
+<div id="setupView" class="login hidden">
+  <div class="card"><h1>Brak konfiguracji</h1><p>Uzupełnij adres i klucz Supabase.</p></div>
+</div>
+
+<!-- Aplikacja -->
 <div id="appView" class="hidden">
   <header id="hdr">
-    <div class="brand"><b>GARAGE TOMI</b><span>PLANNING ATELIER</span></div>
-    <div class="live" id="live" title="Synchronisation temps réel"><i></i><span>Connexion…</span></div>
+    <div class="brand"><b>GARAGE TOMI</b><span>GRAFIK WARSZTATU</span></div>
+    <div class="live" id="live" title="Synchronizacja na żywo"><i></i><span>Łączenie…</span></div>
     <div class="clock"><div class="t" id="clockT">--:--:--</div><div class="d" id="clockD"></div></div>
-    <div class="userbox"><span id="who"></span><button id="logout" type="button">Déconnexion</button></div>
+    <div class="userbox"><span id="who"></span><button id="logout" type="button">Wyloguj</button></div>
   </header>
 
   <div class="toolbar" id="tb">
-    <button class="btn icon" id="prev" aria-label="Précédent">‹</button>
-    <button class="btn" id="today">Aujourd'hui</button>
-    <button class="btn icon" id="next" aria-label="Suivant">›</button>
+    <button class="btn icon" id="prev" aria-label="Wstecz">‹</button>
+    <button class="btn" id="today">Dzisiaj</button>
+    <button class="btn icon" id="next" aria-label="Dalej">›</button>
     <span class="range" id="rangeLabel"></span>
     <span class="spacer"></span>
-    <select class="filter" id="filter" aria-label="Filtrer par personne"><option value="">Tout le monde</option></select>
+    <select class="filter" id="filter" aria-label="Filtruj według osoby"><option value="">Wszyscy</option></select>
     <div class="seg" role="tablist">
-      <button id="vDay" type="button">Jour</button>
-      <button id="vWeek" type="button">Semaine</button>
+      <button id="vDay" type="button">Dzień</button>
+      <button id="vWeek" type="button">Tydzień</button>
     </div>
-    <button class="btn primary" id="addBtn" type="button">+ Nouveau</button>
+    <button class="btn primary" id="addBtn" type="button">+ Nowe</button>
   </div>
 
   <div class="wrap">
@@ -182,42 +193,43 @@ header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-
   </div>
 </div>
 
-<!-- Formulaire RDV -->
+<!-- Formularz zlecenia -->
 <div class="overlay hidden" id="overlay">
   <form class="modal" id="form" autocomplete="off">
-    <h2 id="formTitle">Nouveau rendez-vous</h2>
+    <h2 id="formTitle">Nowe zlecenie</h2>
     <div class="grid2">
-      <div class="field"><label for="fClient">Nom du client <span class="req">*</span></label><input id="fClient" required maxlength="120"></div>
-      <div class="field"><label for="fTel">Téléphone</label><input id="fTel" type="tel" maxlength="30"></div>
+      <div class="field"><label for="fClient">Klient <span class="req">*</span></label><input id="fClient" required maxlength="120"></div>
+      <div class="field"><label for="fTel">Telefon</label><input id="fTel" type="tel" maxlength="30"></div>
     </div>
     <div class="grid2">
-      <div class="field"><label for="fVeh">Modèle de véhicule <span class="req">*</span></label><input id="fVeh" required maxlength="120" placeholder="ex. Renault Master 2018" list="vehList"></div>
-      <div class="field"><label for="fImmat">Immatriculation</label><input id="fImmat" maxlength="20" style="text-transform:uppercase"></div>
+      <div class="field"><label for="fVeh">Model pojazdu <span class="req">*</span></label><input id="fVeh" required maxlength="120" placeholder="np. Renault Master 2018" list="vehList"></div>
+      <div class="field"><label for="fImmat">Nr rejestracyjny</label><input id="fImmat" maxlength="20" style="text-transform:uppercase"></div>
     </div>
-    <div class="field"><label for="fWork">Travaux à faire <span class="req">*</span></label><textarea id="fWork" required maxlength="2000" placeholder="ex. Vidange + filtres, plaquettes AV, diagnostic voyant moteur"></textarea></div>
+    <div class="field"><label for="fWork">Co jest do zrobienia <span class="req">*</span></label><textarea id="fWork" required maxlength="2000" placeholder="np. wymiana oleju + filtry, klocki przód, diagnostyka"></textarea></div>
     <div class="grid2">
-      <div class="field"><label for="fDate">Date <span class="req">*</span></label><input id="fDate" type="date" required></div>
+      <div class="field"><label for="fPrice">Ustalona cena (€)</label><input id="fPrice" type="text" inputmode="decimal" maxlength="12" placeholder="np. 350"></div>
+      <div class="field"><label for="fWho">Kto się zajmuje</label><input id="fWho" maxlength="40" list="whoList" placeholder="Imię"></div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label for="fDate">Data <span class="req">*</span></label><input id="fDate" type="date" required></div>
       <div class="grid2" style="gap:8px">
-        <div class="field"><label for="fStart">Début <span class="req">*</span></label><input id="fStart" type="time" required></div>
-        <div class="field"><label for="fEnd">Fin <span class="req">*</span></label><input id="fEnd" type="time" required></div>
+        <div class="field"><label for="fStart">Od <span class="req">*</span></label><input id="fStart" type="time" required></div>
+        <div class="field"><label for="fEnd">Do <span class="req">*</span></label><input id="fEnd" type="time" required></div>
       </div>
     </div>
-    <div class="grid2">
-      <div class="field"><label for="fWho">Qui s'en occupe</label><input id="fWho" maxlength="40" list="whoList" placeholder="Prénom"></div>
-      <div class="field"><label>Statut</label>
-        <div class="status-pick" id="fStatus">
-          <button type="button" data-s="a_faire">À faire</button>
-          <button type="button" data-s="en_cours">En cours</button>
-          <button type="button" data-s="termine">Terminé</button>
-        </div>
+    <div class="field"><label>Status</label>
+      <div class="status-pick" id="fStatus">
+        <button type="button" data-s="a_faire">Do zrobienia</button>
+        <button type="button" data-s="en_cours">W trakcie</button>
+        <button type="button" data-s="termine">Gotowe</button>
       </div>
     </div>
     <div class="err" id="fErr"></div>
     <div class="actions">
-      <button class="btn danger hidden" id="delBtn" type="button">Supprimer</button>
+      <button class="btn danger hidden" id="delBtn" type="button">Usuń</button>
       <span class="spacer"></span>
-      <button class="btn" id="cancelBtn" type="button">Annuler</button>
-      <button class="btn primary" id="saveBtn" type="submit">Enregistrer</button>
+      <button class="btn" id="cancelBtn" type="button">Anuluj</button>
+      <button class="btn primary" id="saveBtn" type="submit">Zapisz</button>
     </div>
     <div class="meta" id="fMeta"></div>
   </form>
@@ -275,22 +287,23 @@ function addDays(key, n) {
 function weekday(key) { const [y, m, d] = key.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); }
 function mondayOf(key) { const wd = weekday(key); return addDays(key, wd === 0 ? -6 : 1 - wd); }
 const keyDate = key => { const [y, m, d] = key.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
-const fmtLongDay = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const fmtShortWd = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", weekday: "short" });
-const fmtMonth = new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC", day: "numeric", month: "short" });
-const fmtClockD = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" });
-const fmtStamp = new Intl.DateTimeFormat("fr-FR", { timeZone: TZ, dateStyle: "short", timeStyle: "short" });
+const fmtLongDay = new Intl.DateTimeFormat("pl-PL", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fmtShortWd = new Intl.DateTimeFormat("pl-PL", { timeZone: "UTC", weekday: "short" });
+const fmtMonth = new Intl.DateTimeFormat("pl-PL", { timeZone: "UTC", day: "numeric", month: "short" });
+const fmtClockD = new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fmtStamp = new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, dateStyle: "short", timeStyle: "short" });
+const fmtPrice = new Intl.NumberFormat("pl-PL", { style: "currency", currency: "EUR", maximumFractionDigits: 2 });
 
 /* ========================================================= */
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const STATUS_LABEL = { a_faire: "À faire", en_cours: "En cours", termine: "Terminé" };
+const STATUS_LABEL = { a_faire: "Do zrobienia", en_cours: "W trakcie", termine: "Gotowe" };
 const H_START = 7, H_END = 20; // plage horaire affichée
 const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
 
 const cfg = window.PLANNING_CONFIG || {};
 if (!cfg.supabaseUrl || !cfg.supabaseAnonKey || !window.supabase) {
-  if (!window.supabase) $("setupView").querySelector(".card").innerHTML = "<h1>Chargement impossible</h1><p>La bibliothèque Supabase n'a pas pu se charger. Vérifie la connexion internet puis recharge la page.</p>";
+  if (!window.supabase) $("setupView").querySelector(".card").innerHTML = "<h1>Nie udało się załadować</h1><p>Sprawdź połączenie z internetem i odśwież stronę.</p>";
   $("setupView").classList.remove("hidden");
   return;
 }
@@ -330,25 +343,37 @@ async function boot() {
 }
 function showLogin() {
   $("appView").classList.add("hidden");
+  $("nameView").classList.add("hidden");
   $("loginView").classList.remove("hidden");
-  $("lName").value = state.me;
 }
 $("loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   $("lErr").textContent = "";
   const { data, error } = await sb.auth.signInWithPassword({ email: $("lEmail").value.trim(), password: $("lPass").value });
-  if (error) { $("lErr").textContent = "E-mail ou mot de passe incorrect."; return; }
-  state.me = $("lName").value.trim();
-  store("pg_name", state.me);
+  if (error) { $("lErr").textContent = "Nieprawidłowy e-mail lub hasło."; return; }
   startApp(data.session);
 });
 $("logout").addEventListener("click", () => sb.auth.signOut());
+$("nameForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = $("nName").value.trim();
+  if (!name) return;
+  const { data, error } = await sb.auth.updateUser({ data: { name } });
+  if (error) { $("nErr").textContent = "Błąd: " + error.message; return; }
+  const { data: s2 } = await sb.auth.getSession();
+  startApp(s2.session || state.pendingSession);
+});
 
 let started = false;
 function startApp(session) {
   $("loginView").classList.add("hidden");
+  // imię przypisane do konta (metadane Supabase) — wspólne na wszystkich urządzeniach
+  const metaName = (session.user.user_metadata && session.user.user_metadata.name || "").trim();
+  if (!metaName) { $("nameView").classList.remove("hidden"); $("nName").value = state.me; state.pendingSession = session; return; }
+  state.me = metaName; store("pg_name", metaName);
+  $("nameView").classList.add("hidden");
   $("appView").classList.remove("hidden");
-  $("who").textContent = state.me || session.user.email;
+  $("who").textContent = state.me;
   measure();
   if (!started) {
     started = true;
@@ -373,7 +398,7 @@ async function load() {
   const to = parisToDate(addDays(start, days + 7), "00:00").toISOString();
   const { data, error } = await sb.from("rdv").select("*").lt("debut", to).gt("fin", from).order("debut");
   if (seq !== loadSeq) return;
-  if (error) { toast("Erreur de chargement : " + error.message); return; }
+  if (error) { toast("Błąd ładowania: " + error.message); return; }
   state.rows = new Map(data.map(r => [r.id, r]));
   render();
   loadSuggestions();
@@ -386,7 +411,7 @@ async function loadSuggestions() {
   $("whoList").innerHTML = who.map(w => `<option value="${esc(w)}">`).join("");
   $("vehList").innerHTML = veh.map(v => `<option value="${esc(v)}">`).join("");
   const f = $("filter"), cur = state.filter;
-  f.innerHTML = `<option value="">Tout le monde</option>` + who.map(w => `<option ${w === cur ? "selected" : ""}>${esc(w)}</option>`).join("");
+  f.innerHTML = `<option value="">Wszyscy</option>` + who.map(w => `<option ${w === cur ? "selected" : ""}>${esc(w)}</option>`).join("");
   if (cur && !who.includes(cur)) { f.insertAdjacentHTML("beforeend", `<option selected>${esc(cur)}</option>`); }
 }
 
@@ -399,7 +424,7 @@ function setLive(ok, txt) {
 }
 function startRealtime() {
   stopRealtime();
-  setLive(null, "Connexion…");
+  setLive(null, "Łączenie…");
   state.channel = sb.channel("rdv-live")
     .on("postgres_changes", { event: "*", schema: "public", table: "rdv" }, payload => {
       if (payload.eventType === "DELETE") {
@@ -412,8 +437,8 @@ function startRealtime() {
       if (payload.eventType !== "DELETE") loadSuggestions();
     })
     .subscribe(status => {
-      if (status === "SUBSCRIBED") { setLive(true, "En direct"); load(); }
-      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") setLive(false, "Hors ligne");
+      if (status === "SUBSCRIBED") { setLive(true, "Na żywo"); load(); }
+      else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") setLive(false, "Brak połączenia");
     });
 }
 function stopRealtime() { if (state.channel) { sb.removeChannel(state.channel); state.channel = null; } }
@@ -483,12 +508,12 @@ function render() {
         const dp = paris(new Date(r.debut)), fp = paris(new Date(r.fin));
         colHtml += `<div class="ev ${r.statut} ${state.flash === r.id ? "flash" : ""}" data-id="${r.id}"
           style="top:${ev.top}px;height:${ev.h - 2}px;left:calc(${ev.lane * w}% + 3px);width:calc(${w}% - 6px)"
-          title="${esc(r.client)} — ${esc(r.vehicule)}\n${esc(r.travaux)}">
+          title="${esc(r.client)} — ${esc(r.vehicule)}${r.prix != null ? " — " + esc(fmtPrice.format(r.prix)) : ""}\n${esc(r.travaux)}">
           <div class="ev-h">${dp.hm} – ${fp.hm} · ${STATUS_LABEL[r.statut] || ""}</div>
           <div class="ev-t">${esc(r.client)}</div>
           <div class="ev-v">${esc(r.vehicule)}${r.immatriculation ? " · " + esc(r.immatriculation) : ""}</div>
           <div class="ev-w">${esc(r.travaux)}</div>
-          ${who ? `<span class="ev-a" style="background:${colorFor(who)}">${esc(who)}</span>` : ""}
+          ${r.prix != null ? `<span class="ev-p">${esc(fmtPrice.format(r.prix))}</span>` : ""}${who ? `<span class="ev-a" style="background:${colorFor(who)}">${esc(who)}</span>` : ""}
         </div>`;
       }
     }
@@ -554,7 +579,7 @@ document.querySelectorAll("#fStatus button").forEach(b => b.onclick = () => setS
 function openForm(row, dayKey, startHm, endHm) {
   state.editing = row ? row.id : null;
   $("fErr").textContent = "";
-  $("formTitle").textContent = row ? "Modifier le rendez-vous" : "Nouveau rendez-vous";
+  $("formTitle").textContent = row ? "Edytuj zlecenie" : "Nowe zlecenie";
   $("delBtn").classList.toggle("hidden", !row);
   if (row) {
     const d = paris(new Date(row.debut)), f = paris(new Date(row.fin));
@@ -563,11 +588,12 @@ function openForm(row, dayKey, startHm, endHm) {
     $("fWork").value = row.travaux; $("fDate").value = d.key;
     $("fStart").value = d.hm; $("fEnd").value = f.key === d.key ? f.hm : "23:59";
     $("fWho").value = row.assigne || ""; setStatus(row.statut);
-    $("fMeta").textContent = `Dernière modif : ${fmtStamp.format(new Date(row.updated_at))}${row.modifie_par ? " par " + row.modifie_par : ""}`;
+    $("fPrice").value = row.prix != null ? String(row.prix).replace(".", ",") : "";
+    $("fMeta").textContent = `Ostatnia zmiana: ${fmtStamp.format(new Date(row.updated_at))}${row.modifie_par ? " — " + row.modifie_par : ""}`;
   } else {
     $("form").reset();
     $("fDate").value = dayKey; $("fStart").value = startHm; $("fEnd").value = endHm;
-    $("fWho").value = state.filter || "";
+    $("fWho").value = state.me; // kto dodaje, ten się zajmuje
     setStatus("a_faire"); $("fMeta").textContent = "";
   }
   $("overlay").classList.remove("hidden");
@@ -582,14 +608,18 @@ $("form").addEventListener("submit", async e => {
   e.preventDefault();
   const day = $("fDate").value, s = $("fStart").value, f = $("fEnd").value;
   const debut = parisToDate(day, s), fin = parisToDate(day, f);
-  if (fin <= debut) { $("fErr").textContent = "L'heure de fin doit être après l'heure de début."; return; }
+  if (fin <= debut) { $("fErr").textContent = "Godzina zakończenia musi być późniejsza niż rozpoczęcia."; return; }
+  const priceRaw = $("fPrice").value.trim().replace(/\s|€/g, "").replace(",", ".");
+  const prix = priceRaw === "" ? null : Number(priceRaw);
+  if (prix !== null && (!isFinite(prix) || prix < 0)) { $("fErr").textContent = "Nieprawidłowa cena."; return; }
   const rec = {
     client: $("fClient").value.trim(),
     telephone: $("fTel").value.trim() || null,
     vehicule: $("fVeh").value.trim(),
     immatriculation: $("fImmat").value.trim().toUpperCase() || null,
     travaux: $("fWork").value.trim(),
-    assigne: $("fWho").value.trim() || null,
+    assigne: $("fWho").value.trim() || (state.editing ? null : state.me),
+    prix,
     statut: state.status,
     debut: debut.toISOString(),
     fin: fin.toISOString(),
@@ -601,24 +631,24 @@ $("form").addEventListener("submit", async e => {
     : sb.from("rdv").insert(rec).select().single();
   const { data, error } = await q;
   $("saveBtn").disabled = false;
-  if (error) { $("fErr").textContent = "Erreur : " + error.message; return; }
+  if (error) { $("fErr").textContent = "Błąd: " + error.message; return; }
   state.rows.set(data.id, data);
   closeForm();
   // aller sur le jour du RDV s'il n'est pas affiché
   if (!visibleRange().keys.includes(day)) { state.anchor = day; load(); }
   render();
-  toast("Enregistré — visible par toute l'équipe");
+  toast("Zapisano — widoczne dla całego zespołu");
 });
 
 $("delBtn").onclick = async () => {
   if (!state.editing) return;
   const btn = $("delBtn");
-  if (btn.dataset.confirm !== "1") { btn.dataset.confirm = "1"; btn.textContent = "Confirmer la suppression"; setTimeout(() => { btn.dataset.confirm = ""; btn.textContent = "Supprimer"; }, 4000); return; }
-  btn.dataset.confirm = ""; btn.textContent = "Supprimer";
+  if (btn.dataset.confirm !== "1") { btn.dataset.confirm = "1"; btn.textContent = "Potwierdź usunięcie"; setTimeout(() => { btn.dataset.confirm = ""; btn.textContent = "Usuń"; }, 4000); return; }
+  btn.dataset.confirm = ""; btn.textContent = "Usuń";
   const id = state.editing;
   const { error } = await sb.from("rdv").delete().eq("id", id);
-  if (error) { $("fErr").textContent = "Erreur : " + error.message; return; }
-  state.rows.delete(id); closeForm(); render(); toast("Rendez-vous supprimé");
+  if (error) { $("fErr").textContent = "Błąd: " + error.message; return; }
+  state.rows.delete(id); closeForm(); render(); toast("Zlecenie usunięte");
 };
 
 /* ---------- Divers ---------- */
