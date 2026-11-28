@@ -51,3 +51,6 @@ begin
   alter publication supabase_realtime add table public.rdv;
 exception when duplicate_object then null;
 end $$;
+
+-- Droits explicites pour les comptes connectés
+grant select, insert, update, delete on public.rdv to authenticated;
