@@ -29,7 +29,7 @@ button{cursor:pointer}
 .hidden{display:none!important}
 
 /* ---------- En-tête ---------- */
-header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:20}
+header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:relative;z-index:20;padding-top:max(12px,env(safe-area-inset-top))}
 .brand{display:flex;flex-direction:column;line-height:1.05}
 .brand b{font-family:Lexend;font-size:18px;letter-spacing:.02em}
 .brand span{font-size:12px;color:#ff6b80;font-weight:700;letter-spacing:.12em}
@@ -44,13 +44,17 @@ header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-
 .userbox button{background:transparent;border:1px solid #3a4558;color:#fff;border-radius:6px;padding:3px 8px;font-size:12px}
 
 /* ---------- Barre d'outils ---------- */
-.toolbar{display:flex;align-items:center;gap:8px;padding:12px 16px;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:var(--hdr,64px);z-index:15}
+.toolbar{display:flex;align-items:center;gap:8px;padding:12px 16px;flex-wrap:wrap;background:var(--surface);border-bottom:1px solid var(--line);position:relative;z-index:15}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-weight:600;min-height:40px}
 .btn:hover{background:var(--line-soft)}
 .btn.primary{background:var(--rouge);border-color:var(--rouge);color:#fff}
 .btn.primary:hover{background:#a90d26}
 .btn.icon{width:40px;padding:0;font-size:20px;line-height:1}
 .range{font-family:Lexend;font-weight:600;font-size:17px;text-transform:capitalize;margin:0 6px}
+.pick{position:relative;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-height:40px;cursor:pointer;background:var(--surface)}
+.pick:hover{background:var(--line-soft)}
+.pick .caret{font-size:12px;color:var(--muted)}
+.pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{border:0;background:var(--surface);padding:8px 12px;font-weight:600;min-height:38px}
 .seg button.on{background:var(--marine);color:#fff}
@@ -58,15 +62,17 @@ header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-
 .filter{border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:40px;background:var(--surface)}
 
 /* ---------- Grille ---------- */
-.wrap{padding:12px 16px 40px}
-.cal{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
-.cal-head{display:grid;border-bottom:1px solid var(--line);position:sticky;top:calc(var(--hdr,64px) + var(--tb,64px));background:var(--surface);z-index:10}
+.app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.wrap{flex:1;min-height:0;padding:12px 16px 16px}
+.cal{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:auto;height:100%;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.cal-head,.cal-body{min-width:calc(52px + var(--n,1) * var(--colmin,0px))}
+.cal-head{display:grid;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--surface);z-index:10}
+.cal-head div:first-child,.hours{position:sticky;left:0;background:var(--surface);z-index:8}
 .cal-head div{padding:8px 6px;text-align:center;font-size:13px;color:var(--muted);border-left:1px solid var(--line-soft)}
 .cal-head div b{display:block;font-family:Lexend;font-size:18px;color:var(--txt)}
 .cal-head div.today b{background:var(--rouge);color:#fff;border-radius:50%;width:32px;height:32px;line-height:32px;margin:2px auto 0}
 .cal-head div:first-child{border-left:0}
 .cal-body{display:grid;position:relative}
-.hours{position:relative}
 .hours div{height:var(--hour);font-size:12px;color:var(--muted);text-align:right;padding-right:6px;transform:translateY(-8px)}
 .col{position:relative;border-left:1px solid var(--line-soft);background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(var(--hour) - 1px),var(--line-soft) calc(var(--hour) - 1px),var(--line-soft) var(--hour))}
 .col.today{background-color:#fbfcfe}
@@ -107,7 +113,7 @@ header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-
 .status-pick button.on[data-s=a_faire]{background:var(--afaire);border-color:var(--afaire);color:#fff}
 .status-pick button.on[data-s=en_cours]{background:var(--encours);border-color:var(--encours);color:#fff}
 .status-pick button.on[data-s=termine]{background:var(--termine);border-color:var(--termine);color:#fff}
-.actions{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap}
+.actions{display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;position:sticky;bottom:-20px;background:var(--surface);padding:10px 0 12px;border-top:1px solid var(--line-soft);z-index:2}
 .actions .spacer{flex:1}
 .btn.danger{color:var(--rouge);border-color:#f1c4cc}
 .meta{font-size:12px;color:var(--muted);margin-top:10px}
@@ -121,13 +127,36 @@ header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-
 
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--marine);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;box-shadow:0 8px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px);pointer-events:none}
 
+.fab{display:none}
 @media (max-width:700px){
-  header{gap:10px}
-  .clock .t{font-size:18px}
-  .userbox{display:none}
-  .range{font-size:15px;flex-basis:100%;order:10;margin:4px 0 0}
+  header{gap:10px;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));flex-wrap:nowrap}
+  .brand b{font-size:15px}
+  .brand span{font-size:10px}
+  .live span{display:none}
+  .clock .t{font-size:17px}
+  .clock .d{display:none}
+  .userbox{font-size:12px}
+  .userbox #who{display:none}
+  .toolbar{padding:8px 10px;gap:6px}
+  .btn{min-height:38px;padding:6px 10px}
+  .btn.icon{width:38px}
+  .seg button{padding:6px 10px;min-height:36px}
+  .filter{min-height:40px;padding:6px 8px;max-width:120px;order:11}
+  .seg{margin-left:auto}
+  .toolbar .spacer{display:none}
+  .range{font-size:15px;flex:1 1 calc(100% - 140px);min-width:0;order:10;margin:0;justify-content:center;white-space:nowrap}
+  #rangeLabel{overflow:hidden;text-overflow:ellipsis}
+  #addBtn{display:none}
+  .fab{display:flex;align-items:center;justify-content:center;position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--rouge);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 18px rgba(200,16,46,.4);z-index:30}
   .grid2{grid-template-columns:1fr}
-  .wrap{padding:10px 8px 40px}
+  .grid2 .grid2{grid-template-columns:1fr 1fr}
+  .wrap{padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+  .cal{--colmin:92px}
+  .cal-head div{padding:6px 2px;font-size:12px}
+  .overlay{padding:0;align-items:flex-end}
+  .modal{border-radius:16px 16px 0 0;padding:18px 16px 0;max-height:100%;overflow:auto}
+  .actions{bottom:0;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(90px + env(safe-area-inset-bottom))}
   .hide-m{display:none}
 }
 </style>
@@ -163,7 +192,7 @@ header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-
 </div>
 
 <!-- Aplikacja -->
-<div id="appView" class="hidden">
+<div id="appView" class="app hidden">
   <header id="hdr">
     <div class="brand"><b>GARAGE TOMI</b><span>GRAFIK WARSZTATU</span></div>
     <div class="live" id="live" title="Synchronizacja na żywo"><i></i><span>Łączenie…</span></div>
@@ -175,7 +204,10 @@ header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-
     <button class="btn icon" id="prev" aria-label="Wstecz">‹</button>
     <button class="btn" id="today">Dzisiaj</button>
     <button class="btn icon" id="next" aria-label="Dalej">›</button>
-    <span class="range" id="rangeLabel"></span>
+    <label class="range pick" title="Wybierz dzień">
+      <span class="cal-ico" aria-hidden="true">📅</span><span id="rangeLabel"></span><span class="caret" aria-hidden="true">▾</span>
+      <input type="date" id="pickDay" aria-label="Wybierz dzień">
+    </label>
     <span class="spacer"></span>
     <select class="filter" id="filter" aria-label="Filtruj według osoby"><option value="">Wszyscy</option></select>
     <div class="seg" role="tablist">
@@ -184,6 +216,7 @@ header{background:var(--marine);color:#fff;padding:12px 16px;display:flex;align-
     </div>
     <button class="btn primary" id="addBtn" type="button">+ Nowe</button>
   </div>
+  <button class="fab" id="fab" type="button" aria-label="Nowe zlecenie">+</button>
 
   <div class="wrap">
     <div class="cal" id="cal">
@@ -288,6 +321,7 @@ function weekday(key) { const [y, m, d] = key.split("-").map(Number); return new
 function mondayOf(key) { const wd = weekday(key); return addDays(key, wd === 0 ? -6 : 1 - wd); }
 const keyDate = key => { const [y, m, d] = key.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d, 12)); };
 const fmtLongDay = new Intl.DateTimeFormat("pl-PL", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+const fmtMidDay = new Intl.DateTimeFormat("pl-PL", { timeZone: "UTC", weekday: "short", day: "numeric", month: "long" });
 const fmtShortWd = new Intl.DateTimeFormat("pl-PL", { timeZone: "UTC", weekday: "short" });
 const fmtMonth = new Intl.DateTimeFormat("pl-PL", { timeZone: "UTC", day: "numeric", month: "short" });
 const fmtClockD = new Intl.DateTimeFormat("pl-PL", { timeZone: TZ, weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -453,12 +487,14 @@ function render() {
   const { keys } = visibleRange();
   const today = paris(new Date()).key;
   const n = keys.length;
-  const cols = `52px repeat(${n}, minmax(0, 1fr))`;
+  const cols = `52px repeat(${n}, minmax(var(--colmin,0px), 1fr))`;
+  $("cal").style.setProperty("--n", n);
+  $("pickDay").value = state.anchor;
   $("vDay").classList.toggle("on", state.view === "day");
   $("vWeek").classList.toggle("on", state.view === "week");
 
   // libellé de période
-  if (n === 1) $("rangeLabel").textContent = fmtLongDay.format(keyDate(keys[0]));
+  if (n === 1) $("rangeLabel").textContent = (innerWidth < 700 ? fmtMidDay : fmtLongDay).format(keyDate(keys[0]));
   else $("rangeLabel").textContent = `${fmtMonth.format(keyDate(keys[0]))} – ${fmtMonth.format(keyDate(keys[n - 1]))} ${keys[n - 1].slice(0, 4)}`;
 
   const head = $("calHead");
@@ -523,6 +559,13 @@ function render() {
   state.flash = null;
 
   placeNowLine();
+  if (state.scrollTo !== state.view + state.anchor) { state.scrollTo = state.view + state.anchor; scrollToHour(); }
+}
+function scrollToHour() {
+  const hourPx = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--hour")) || 56;
+  const p = paris(new Date());
+  const h = Math.min(Math.max(p.h - 1, 8), H_END - 4);
+  $("cal").scrollTop = (h - H_START) * hourPx;
 }
 
 function placeNowLine() {
@@ -540,6 +583,11 @@ function placeNowLine() {
 }
 
 /* ---------- Navigation ---------- */
+$("pickDay").addEventListener("change", e => {
+  const v = e.target.value;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) return;
+  state.anchor = v; render(); load();
+});
 $("prev").onclick = () => { state.anchor = addDays(state.anchor, state.view === "week" ? -7 : -1); render(); load(); };
 $("next").onclick = () => { state.anchor = addDays(state.anchor, state.view === "week" ? 7 : 1); render(); load(); };
 $("today").onclick = () => { state.anchor = paris(new Date()).key; render(); load(); };
@@ -561,6 +609,7 @@ $("calBody").addEventListener("click", e => {
   const hm = m => `${String(Math.floor(m / 60)).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
   openForm(null, col.dataset.day, hm(mins), hm(Math.min(mins + 60, H_END * 60)));
 });
+$("fab").onclick = () => $("addBtn").click();
 $("addBtn").onclick = () => {
   const now = paris(new Date());
   let m = Math.ceil((now.h * 60 + now.mi) / 30) * 30;
@@ -568,6 +617,15 @@ $("addBtn").onclick = () => {
   const hm = x => `${String(Math.floor(x / 60)).padStart(2, "0")}:${String(x % 60).padStart(2, "0")}`;
   openForm(null, state.anchor, hm(m), hm(Math.min(m + 60, 23 * 60 + 45)));
 };
+
+// glisser gauche/droite = jour précédent/suivant (vue jour)
+let sx = null, sy = null;
+$("cal").addEventListener("touchstart", e => { if (state.view !== "day" || e.touches.length !== 1) { sx = null; return; } sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+$("cal").addEventListener("touchend", e => {
+  if (sx === null) return;
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? $("next") : $("prev")).click();
+}, { passive: true });
 
 /* ---------- Formulaire ---------- */
 function setStatus(s) {
